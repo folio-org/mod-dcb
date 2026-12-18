@@ -1,0 +1,244 @@
+{
+  "_disclaimer": "Default values are calibrated against the bugfest reference baseline of 3 standalone tenants and 11 consortia tenants. See ADR-0013 (Module configuration management) for the governance model behind this file.",
+  "description": "mod-dcb configuration template",
+  "moduleDefaults": {
+    "resources": [
+      {
+        "name": "cpu",
+        "value": "64",
+        "description": "CPU request/limit for the mod-dcb container"
+      },
+      {
+        "name": "memory",
+        "value": "1024",
+        "description": "Memory hard limit for the mod-dcb container in MiB"
+      },
+      {
+        "name": "memoryReservation",
+        "value": "896",
+        "description": "Memory reservation (soft limit) for the mod-dcb container in MiB"
+      }
+    ],
+    "java": [
+      {
+        "name": "xmx",
+        "value": "768m",
+        "description": "Maximum Java heap size"
+      },
+      {
+        "name": "MaxMetaspaceSize",
+        "value": "128m",
+        "description": "Maximum Java metaspace size"
+      },
+      {
+        "name": "MetaspaceSize",
+        "value": "88m",
+        "description": "Initial Java metaspace size"
+      }
+    ],
+    "deployment": {
+      "isHaSupported": true,
+      "replicasRecommendedCount": 2,
+      "description": "mod-dcb supports horizontal scaling. Kafka listeners for check-in, loan and request events share a consumer group, so event processing is coordinated across instances."
+    },
+    "kong": {
+      "timeouts": {
+        "connect": "60s",
+        "send": "60s",
+        "read": "60s"
+      },
+      "description": "Default Kong proxy timeouts are sufficient for mod-dcb API requests."
+    },
+    "EnvVars": [
+      {
+        "name": "JAVA_OPTIONS",
+        "value": "-XX:MaxRAMPercentage=66.0",
+        "description": "Additional JVM options applied to the mod-dcb process.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "DB_HOST",
+        "value": null,
+        "description": "PostgreSQL host name.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_PORT",
+        "value": "5432",
+        "description": "PostgreSQL port.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_DATABASE",
+        "value": null,
+        "description": "PostgreSQL database name.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_USERNAME",
+        "value": null,
+        "description": "PostgreSQL user name.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_PASSWORD",
+        "value": null,
+        "description": "PostgreSQL user password.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "KAFKA_HOST",
+        "value": null,
+        "description": "Kafka broker host used by the module's event consumers and producers.",
+        "type": "KAFKA",
+        "essential": true
+      },
+      {
+        "name": "KAFKA_PORT",
+        "value": "9092",
+        "description": "Kafka broker port used by the module's event consumers and producers.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SECURITY_PROTOCOL",
+        "value": "PLAINTEXT",
+        "description": "Kafka security protocol used to communicate with brokers (SSL or PLAINTEXT).",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SSL_KEYSTORE_LOCATION",
+        "value": null,
+        "description": "Location of the Kafka key store file. Optional; used for two-way client authentication.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SSL_KEYSTORE_PASSWORD",
+        "value": null,
+        "description": "Password for the Kafka key store file. Only needed if the key store location is configured.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SSL_TRUSTSTORE_LOCATION",
+        "value": null,
+        "description": "Location of the Kafka trust store file.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SSL_TRUSTSTORE_PASSWORD",
+        "value": null,
+        "description": "Password for the Kafka trust store file. If not set, the trust store is still used but integrity checking is disabled.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "NUMBER_OF_PARTITIONS",
+        "value": "1",
+        "description": "Number of partitions for Kafka topics created by the module.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "REPLICATION_FACTOR",
+        "value": "1",
+        "description": "Kafka topic replication factor used when the module creates topics.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_EVENTS_CONCURRENCY",
+        "value": "5",
+        "description": "Number of concurrent consumers for each of the check-in, loan and request Kafka listeners.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_EVENTS_CONSUMER_PATTERN",
+        "value": null,
+        "description": "Optional override of the Kafka topic pattern the event listeners subscribe to. By default it is derived from ENV and the event type (check-in, loan, request).",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "ENV",
+        "value": "folio",
+        "description": "Logical deployment name used as the prefix in Kafka topic names. Must be set if Kafka is shared between environments; only a-z, 0-9, '-' and '_' are allowed.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "OKAPI_URL",
+        "value": "http://okapi:9130",
+        "description": "Okapi base URL used for outbound calls made by the module's system user.",
+        "type": "CONFIG",
+        "essential": true
+      },
+      {
+        "name": "SYSTEM_USER_ENABLED",
+        "value": true,
+        "description": "Defines whether the system user is created at tenant initialization and used for egress service requests.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "SYSTEM_USER_NAME",
+        "value": "dcb-system-user",
+        "description": "Username of the module's system user.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "SYSTEM_USER_PASSWORD",
+        "value": null,
+        "description": "Password of the module's system user. Must be specified for production deployments.",
+        "type": "FUNCTIONAL",
+        "essential": true
+      },
+      {
+        "name": "ACTUATOR_EXPOSURE",
+        "value": "health,info,loggers",
+        "description": "Comma-separated list of Spring Boot actuator endpoints exposed under /admin.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "FLEXIBLE_CIRCULATION_RULES_ENABLED",
+        "value": true,
+        "description": "If enabled, new virtual items are assigned a shadow location based on item.lendingLibraryCode or item.locationCode.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "DCB_ENTITIES_RUNTIME_VERIFICATION_ENABLED",
+        "value": true,
+        "description": "If enabled, all DCB-controlled entities (virtual service point, instance, holding, etc.) are verified before use.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "RETRY_ITEM_MAX_RETRIES",
+        "value": "10",
+        "description": "Maximum number of retries when looking up an item.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "RETRY_ITEM_DELAY_MILLISECONDS",
+        "value": "500",
+        "description": "Delay in milliseconds between item lookup retries.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      }
+    ]
+  }
+}
